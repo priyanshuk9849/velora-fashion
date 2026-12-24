@@ -1,0 +1,45 @@
+name: VELORA quality and deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: velora-pages
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check application code and catalog
+        run: |
+          for f in app.js catalog.js pose.js real-tryon.js studio.js; do node --check "$f"; done
+          node catalog.test.cjs
+      - name: Verify model weights and assets
+        run: |
+          python prepare_assets.py
+          python verify_assets.py
+      - name: Prepare static website
+        run: |
+          mkdir _site
+          cp index.html style.css app.js catalog.js pose.js real-tryon.js studio.js _site/
+          cp -r assets _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified storefront
+        id: deployment
+        uses: actions/deploy-pages@v4
