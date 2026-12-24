@@ -1,0 +1,39 @@
+# VELORA — modern fashion storefront
+
+A fictional premium fashion commerce prototype with AI-generated illustrative imagery. Buildless HTML, CSS and JavaScript; hosted on ChatGPT Sites. Run locally with `python -m http.server 8000 --directory dist`.
+
+Features: responsive layout, 12 sample SKUs, category/full-text discovery, size/color/price/sale filters, sorting, details and variant selection, wishlist, bounded bag quantities, discount and shipping calculations, demo checkout with form validation, browser-local order history, and simulated order details. No personal checkout details retained; no backend accounts, inventory reservation, payment processor, shipping carrier, email or actual sale. The catalogue, materials, prices and policies are illustrative only. Real-world launch requires client-approved product photography/catalogue, a server-owned inventory and order database, authentication, integrated payments and compliance/fulfilment.
+
+Acceptance path: search linen, choose a size, add to bag, change quantity, apply WELCOME10, checkout using fictional details, confirm the demo order, view history and reload to verify local persistence. 
+
+Verified with cloud Chromium, using a fictional shopper: search returned one matching product; adding without a size was rejected; choosing M and adding two units at ₹5,399 produced subtotal ₹10,798, coupon −₹1,080, free shipping, total ₹9,718. Demo checkout confirmed and order details persisted after reload. Price/sale filter and ascending sorting were verified; no application-origin errors observed. Verification was a desktop browser, not a real customer's phone.
+
+## Expanded collection and styling studio (v2)
+
+336 browsable catalogue entries: 12 original editorial products and 324 individually identified illustrative colorway SKUs (36 new design families × nine colors, 108 new entries per department). Three transparent generated image atlases supply photographic cutouts; browser canvas recolors the textile using a luminance-preserving palette for consistent display and try-on. These are fictional product variants, not 336 independently photographed physical products. Catalog pages show 24 entries per page, with search and category/type/size/colour/price/sale filtering. `node tests/catalog.test.cjs` validates the catalog identities and counts.
+
+Virtual styling studio: local JPEG/PNG/WebP file input (12 MB and 28MP limits), sample photo, up to three adjustable layers, palette selection, drag/scale/position/rotate/opacity controls, PNG export and shop selected garment. Photo is decoded via local object URL, composited in browser memory and cleared on closing the studio; no network upload, personal photo persistence, or AI fitting model. It is an approximate 2D styling visualization, not actual garment simulation, fit or size prediction. Smart edit suggestions use occasion, department and price rules, not AI profiling.
+
+Browser verified: 336 total, 24 cards per page, page 2, Navy + Dresses filter gives three colorways, sample model, local generated sample photo selected through actual file chooser, two garment layers and color switching, PNG download, clear photo, occasion/budget recommendations, studio-to-product-to-bag, ₹99 shipping under threshold, and variant retained after refresh. Desktop Chrome verified, not customer's phone. Existing checkout remains simulated.
+
+## Color in Motion and AI auto-alignment (v3)
+
+New campaign hero and 24 distinct, colorful editorial looks including dresses, festive Indian styles, streetwear, co-ords and accessories. The 24 editorial looks include corresponding illustrative cutouts for the styling studio. The catalogue totals 360 entries: 12 original editorial items, 324 colorway SKUs, and 24 new independently art-directed concepts. Default presentation now leads with colorful editorial looks and varies the core palette.
+
+### Real on-device AI
+- Bundled Hugging Face model: [Xenova/movenet-singlepose-lightning](https://huggingface.co/Xenova/movenet-singlepose-lightning), pinned revision 1baf53634ad1a1b18749fd8ae205e6265c6077af, Apache-2.0; model input INT32 NHWC 1×192×192×3, output FLOAT32 1×1×17×3.
+- Microsoft ONNX Runtime Web 1.22.0 (MIT), WASM execution provider, single-thread fallback. Runtime and weights are lazy-loaded from same-origin files. About 20 MB first-run download. No photo leaves the browser. All source attributions, licenses and hashes are in `dist/assets/ai/`.
+- The model estimates 17 pose keypoints; confident landmarks align dress/upper/lower/accessory cutouts. Manual controls remain available if detection fails. This is a real AI-assisted 2D virtual styling preview, not photorealistic generative try-on, true size recommendation, or cloth physics.
+- Photorealistic generative try-on candidate [FASHN VTON 1.5](https://huggingface.co/fashn-ai/fashn-vton-1.5) is Apache-2.0 but recommends a GPU and requires roughly 8 GB VRAM. Current static hosting has no GPU inference service. No third-party photo upload or paid service is connected.
+
+### Verification
+Desktop Chromium executed actual MoveNet inference on the fictional full-body sample. Initial neutral dress detected 17/17 landmarks above 0.30 and took 84 ms inference; latest emerald dress sample detected 17/17 and took 106 ms inference (not download/setup time), and the same detected pose aligned the red bag as a second layer. Verified the new card's try-on route, photo sample, two layers, PNG export, product details and cart. The 360 listing count and first page visuals were checked. No phone performance claim. The file chooser and private photo clearing were verified in v2; AI reuses the existing decoded image.
+
+## V4 — real generative try-on
+
+Clothing Try on opens the official FASHN AI virtual try-on workflow. The [Apache-2.0 FASHN VTON v1.5 model](https://huggingface.co/fashn-ai/fashn-vton-1.5) runs on the model owner's public [Hugging Face Space](https://huggingface.co/spaces/fashn-ai/fashn-vton-1.5) via its documented public Gradio endpoint. This is a true new generated image, not the earlier 2D overlay. Tops, bottoms and dresses are supported. Accessories retain local MoveNet-assisted 2D styling. Public Space GPU quota, availability and response time are not guaranteed; no token or paid credits are embedded. It is not a production SLA. Use a dedicated owned GPU endpoint for commercial traffic.
+
+Privacy: the visitor must check an explicit external-provider consent checkbox before generation. If consent is checked, direct selection of a photo generates automatically; otherwise choose the photo and click Generate after consenting. Re-encoded JPEG person image (max 768×1024), anonymous filename, and flattened selected garment are sent directly from the browser to the official Space; VELORA does not save images or proxy them. The provider may cache or retain uploads under its terms; no deletion promise. Cancel stops waiting/aborts local request, not necessarily a previously queued provider job. Closing clears local result/object URLs. The recorded fictional example is explicitly labeled; no fake generated outputs.
+
+Verified 2026-12-24: official public API returned HTTP 200 for image uploads, jobs and output, with CORS allowing the live VELORA origin. Actual FASHN model generated 576×864 WebP for the emerald dress on a fictional sample. A second independent browser-flow generation through the new site interface succeeded, displayed before/after and downloaded the generated result. Consent disabled generation until checked. Preview used desktop Chrome, not the customer's phone. No user photo was used. The new live deployment preserves all 360 catalogue listings and local shopping workflows.
+Final UI also verified real file selection via browser file chooser with the fictional image and consent not checked (no remote submission; Generate stayed disabled), clearing the photo, and the labeled recorded example. A real phone session was not available.
